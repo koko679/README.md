@@ -1,0 +1,189 @@
+-- LocalScript
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- Variables
+local customMessage = "You left the game 👋" -- default
+
+-- ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "LeaveGui"
+screenGui.ResetOnSpawn = false
+screenGui.IgnoreGuiInset = true
+screenGui.Parent = playerGui
+
+-- Make draggable function
+local function makeDraggable(obj)
+	local dragging, dragInput, dragStart, startPos
+	local UIS = game:GetService("UserInputService")
+
+	local function update(input)
+		local delta = input.Position - dragStart
+		obj.Position = UDim2.new(
+			startPos.X.Scale, startPos.X.Offset + delta.X,
+			startPos.Y.Scale, startPos.Y.Offset + delta.Y
+		)
+	end
+
+	obj.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			dragging = true
+			dragStart = input.Position
+			startPos = obj.Position
+
+			input.Changed:Connect(function()
+				if input.UserInputState == Enum.UserInputState.End then
+					dragging = false
+				end
+			end)
+		end
+	end)
+
+	obj.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+			dragInput = input
+		end
+	end)
+
+	UIS.InputChanged:Connect(function(input)
+		if input == dragInput and dragging then
+			update(input)
+		end
+	end)
+end
+
+-- Main Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 220, 0, 110)
+frame.Position = UDim2.new(0.5, -110, 0.15, 0)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Parent = screenGui
+makeDraggable(frame)
+
+local corner = Instance.new("UICorner")
+corner.CornerRadius = UDim.new(0, 8)
+corner.Parent = frame
+
+-- Leave Button (Red)
+local leaveBtn = Instance.new("TextButton")
+leaveBtn.Size = UDim2.new(1, -10, 0.5, -5)
+leaveBtn.Position = UDim2.new(0, 5, 0, 5)
+leaveBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+leaveBtn.Text = "LEAVE GAME"
+leaveBtn.TextColor3 = Color3.new(1, 1, 1)
+leaveBtn.Font = Enum.Font.Arcade
+leaveBtn.TextScaled = true
+leaveBtn.Parent = frame
+
+local leaveCorner = Instance.new("UICorner")
+leaveCorner.CornerRadius = UDim.new(0, 6)
+leaveCorner.Parent = leaveBtn
+
+-- Custom Message Button (Blue)
+local msgBtn = Instance.new("TextButton")
+msgBtn.Size = UDim2.new(1, -10, 0.5, -5)
+msgBtn.Position = UDim2.new(0, 5, 0.5, 0)
+msgBtn.BackgroundColor3 = Color3.fromRGB(50, 100, 200)
+msgBtn.Text = "CUSTOM MESSAGE"
+msgBtn.TextColor3 = Color3.new(1, 1, 1)
+msgBtn.Font = Enum.Font.Arcade
+msgBtn.TextScaled = true
+msgBtn.Parent = frame
+
+local msgCorner = Instance.new("UICorner")
+msgCorner.CornerRadius = UDim.new(0, 6)
+msgCorner.Parent = msgBtn
+
+-- Toggle Button (🌀)
+local toggleBtn = Instance.new("TextButton")
+toggleBtn.Size = UDim2.new(0, 50, 0, 50)
+toggleBtn.Position = UDim2.new(0, 20, 0.9, 0)
+toggleBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+toggleBtn.Text = "🌀"
+toggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleBtn.Font = Enum.Font.Arcade
+toggleBtn.TextScaled = true
+toggleBtn.BorderSizePixel = 0
+toggleBtn.Parent = screenGui
+makeDraggable(toggleBtn)
+
+local toggleCorner = Instance.new("UICorner")
+toggleCorner.CornerRadius = UDim.new(0, 10)
+toggleCorner.Parent = toggleBtn
+
+-- Popup for custom message input
+local popup = Instance.new("Frame")
+popup.Size = UDim2.new(0, 220, 0, 120)
+popup.Position = UDim2.new(0.5, -110, 0.3, 0)
+popup.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+popup.Visible = false
+popup.Parent = screenGui
+makeDraggable(popup)
+
+local popupCorner = Instance.new("UICorner")
+popupCorner.CornerRadius = UDim.new(0, 8)
+popupCorner.Parent = popup
+
+local textBox = Instance.new("TextBox")
+textBox.Size = UDim2.new(1, -20, 0, 50)
+textBox.Position = UDim2.new(0, 10, 0, 10)
+textBox.PlaceholderText = "Type your message..."
+textBox.Text = ""
+textBox.TextScaled = true
+textBox.Font = Enum.Font.Arcade
+textBox.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+textBox.TextColor3 = Color3.new(1, 1, 1)
+textBox.Parent = popup
+
+local saveMsgBtn = Instance.new("TextButton")
+saveMsgBtn.Size = UDim2.new(1, -20, 0, 40)
+saveMsgBtn.Position = UDim2.new(0, 10, 0, 70)
+saveMsgBtn.BackgroundColor3 = Color3.fromRGB(50, 150, 50)
+saveMsgBtn.Text = "SAVE MESSAGE"
+saveMsgBtn.TextColor3 = Color3.new(1, 1, 1)
+saveMsgBtn.Font = Enum.Font.Arcade
+saveMsgBtn.TextScaled = true
+saveMsgBtn.Parent = popup
+
+local saveCorner = Instance.new("UICorner")
+saveCorner.CornerRadius = UDim.new(0, 6)
+saveCorner.Parent = saveMsgBtn
+
+-- Logic
+
+msgBtn.MouseButton1Click:Connect(function()
+	popup.Visible = true
+end)
+
+saveMsgBtn.MouseButton1Click:Connect(function()
+	if textBox.Text ~= "" then
+		customMessage = textBox.Text
+		saveMsgBtn.Text = "SAVED ✅"
+		task.wait(1.5)
+		saveMsgBtn.Text = "SAVE MESSAGE"
+		popup.Visible = false
+	end
+end)
+
+leaveBtn.MouseButton1Click:Connect(function()
+	player:Kick(customMessage)
+end)
+
+-- Toggle GUI visibility
+local visible = true
+toggleBtn.MouseButton1Click:Connect(function()
+	visible = not visible
+	frame.Visible = visible
+	msgBtn.Visible = visible
+	leaveBtn.Visible = visible
+	popup.Visible = false
+
+	if visible then
+		toggleBtn.Text = "🌀"
+	else
+		toggleBtn.Text = "❌"
+	end
+end)
